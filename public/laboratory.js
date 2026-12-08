@@ -1,15 +1,15 @@
-import { lab, lecture } from './laboratory-cards.js';
+import { lab, lecture, labCoursework, lectureCoursework } from './laboratory-cards.js';
 
 import { specimens, specimenCredit } from './specimen-cards.js';
 
 const decks = {
-  lab: { cards: [...specimens, ...lab], title: 'Lab', exam: '41 questions · 13 fill in the blank, 18 short answer, 6 true or false, 3 multiple choice, and 1 matching.' },
-  lecture: { cards: lecture, title: 'Lecture', exam: '101 questions · 80 multiple choice, 2 true or false, 4 matching, and 15 short answer. Cumulative across both midterms and the remaining lectures.' }
+  lab: { cards: [...specimens, ...labCoursework, ...lab], coursework: labCoursework, title: 'Lab', exam: '41 questions · 13 fill in the blank, 18 short answer, 6 true or false, 3 multiple choice, and 1 matching.' },
+  lecture: { cards: [...lectureCoursework, ...lecture], coursework: lectureCoursework, title: 'Lecture', exam: '101 questions · 80 multiple choice, 2 true or false, 4 matching, and 15 short answer. Cumulative across both midterms and the remaining lectures.' }
 };
 
 let selected = 'lab';
 const bloodSmears = specimens.filter(card => card.topic === 'Blood cells');
-let labFilter = 'all';
+const filters = { lab: 'all', lecture: 'all' };
 const sessions = {};
 function newSession(source, shuffle = false) {
   const cards = [...source];
@@ -34,8 +34,16 @@ function markedField(card) {
 
 export function renderLaboratory(main) {
   const deck = decks[selected];
-  const key = selected === 'lab' ? labFilter : 'lecture';
-  const source = key === 'blood' ? bloodSmears : key === 'images' ? specimens : deck.cards;
+  const groups = {
+    all: { title: `All ${selected} cards`, cards: deck.cards },
+    coursework: { title: 'Quiz and coursework practice', cards: deck.coursework }
+  };
+  if (selected === 'lab') {
+    groups.images = { title: 'Image questions only', cards: specimens };
+    groups.blood = { title: 'Blood smears only', cards: bloodSmears };
+  }
+  const key = `${selected}-${filters[selected]}`;
+  const source = groups[filters[selected]].cards;
   const session = sessions[key] ??= newSession(source);
   const { cards, index } = session;
   const card = cards[index];
@@ -44,10 +52,9 @@ export function renderLaboratory(main) {
     <div class="lab-decks" role="group" aria-label="Choose a flashcard deck">${Object.entries(decks).map(([key, item]) =>
       `<button class="secondary" data-deck="${key}" aria-pressed="${key === selected}">${item.title} flashcards</button>`).join('')}</div>
     <details class="lab-format"><summary>${deck.title} final exam format</summary><p>${deck.exam} A formula sheet is provided and a basic calculator is permitted.</p></details>
-    ${selected === 'lab' ? `<label class="lab-image-filter">Practise <select id="lab-filter">
-      <option value="all">All lab cards (${deck.cards.length})</option>
-      <option value="images">Image questions only (${specimens.length})</option>
-      <option value="blood">Blood smears only (${bloodSmears.length})</option></select></label>` : ''}
+    <label class="lab-image-filter">Practise <select id="lab-filter">
+      ${Object.entries(groups).map(([value, group]) =>
+        `<option value="${value}">${group.title} (${group.cards.length})</option>`).join('')}</select></label>
     <section class="panel lab-card" aria-label="${deck.title} flashcard">
     ${card ? `<div class="lab-meta"><span>Card ${index + 1} of ${cards.length}</span><span>${card.format}</span></div>
       <h2 id="card-question" tabindex="-1">${card.question}</h2>${card.figure === 'pcv' ? tube : ''}
@@ -69,8 +76,8 @@ export function renderLaboratory(main) {
   });
   const filter = main.querySelector('#lab-filter');
   if (filter) {
-    filter.value = labFilter;
-    filter.onchange = () => { labFilter = filter.value; redraw(); };
+    filter.value = filters[selected];
+    filter.onchange = () => { filters[selected] = filter.value; redraw(); };
   }
   if (!card) {
     main.querySelector('#restart').onclick = () => { sessions[key] = newSession(source, true); redraw(); };
