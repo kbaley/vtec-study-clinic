@@ -8,7 +8,8 @@ const decks = {
 };
 
 let selected = 'lab';
-let imagesOnly = false;
+const bloodSmears = specimens.filter(card => card.topic === 'Blood cells');
+let labFilter = 'all';
 const sessions = {};
 function newSession(source, shuffle = false) {
   const cards = [...source];
@@ -18,17 +19,23 @@ function newSession(source, shuffle = false) {
       [cards[i], cards[j]] = [cards[j], cards[i]];
     }
   }
-  return { cards, index: 0, drafts: new Map(), revealed: new Set() };
+  return { cards, index: 0, drafts: new Map(), picks: new Map(), revealed: new Set() };
 }
 
 const tube = `<figure class="pcv-figure" role="img" aria-label="Spun tube with the packed red layer ending exactly at the second minor tick after zero. Each minor tick is 20 percentage points. A thin pale buffy coat lies above the red layer.">
   <div class="pcv-tube"></div><div class="pcv-scale"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100%</span></div><figcaption>Spun microhematocrit tube</figcaption></figure>`;
 
+function markedField(card) {
+  return `<div class="marked-field"><img src="specimens/${card.id}.jpg" alt="${card.alt}">
+    ${card.targets.map((target, i) => `<button type="button" data-target="${i}"
+      style="left:${target.x}%;top:${target.y}%" aria-label="Location ${i + 1}: ${target.clue}">
+      <span>${i + 1}</span></button>`).join('')}</div>`;
+}
+
 export function renderLaboratory(main) {
   const deck = decks[selected];
-  const filtered = selected === 'lab' && imagesOnly;
-  const key = filtered ? 'labImages' : selected;
-  const source = filtered ? specimens : deck.cards;
+  const key = selected === 'lab' ? labFilter : 'lecture';
+  const source = key === 'blood' ? bloodSmears : key === 'images' ? specimens : deck.cards;
   const session = sessions[key] ??= newSession(source);
   const { cards, index } = session;
   const card = cards[index];
@@ -37,11 +44,14 @@ export function renderLaboratory(main) {
     <div class="lab-decks" role="group" aria-label="Choose a flashcard deck">${Object.entries(decks).map(([key, item]) =>
       `<button class="secondary" data-deck="${key}" aria-pressed="${key === selected}">${item.title} flashcards</button>`).join('')}</div>
     <details class="lab-format"><summary>${deck.title} final exam format</summary><p>${deck.exam} A formula sheet is provided and a basic calculator is permitted.</p></details>
-    ${selected === 'lab' ? `<label class="lab-image-filter"><input type="checkbox" id="images-only" ${imagesOnly ? 'checked' : ''}> Image questions only (${specimens.length})</label>` : ''}
+    ${selected === 'lab' ? `<label class="lab-image-filter">Practise <select id="lab-filter">
+      <option value="all">All lab cards (${deck.cards.length})</option>
+      <option value="images">Image questions only (${specimens.length})</option>
+      <option value="blood">Blood smears only (${bloodSmears.length})</option></select></label>` : ''}
     <section class="panel lab-card" aria-label="${deck.title} flashcard">
     ${card ? `<div class="lab-meta"><span>Card ${index + 1} of ${cards.length}</span><span>${card.format}</span></div>
       <h2 id="card-question" tabindex="-1">${card.question}</h2>${card.figure === 'pcv' ? tube : ''}
-      ${card.id ? `<img class="lab-specimen" src="specimens/${card.id}.jpg" alt="${card.alt}">` : ''}
+      ${card.targets ? markedField(card) : card.id ? `<img class="lab-specimen" src="specimens/${card.id}.jpg" alt="${card.alt}">` : ''}
       ${card.options ? `<ol type="A">${card.options.map(option => `<li>${option}</li>`).join('')}</ol>` : ''}
       <label for="card-draft">Your answer (optional)</label><textarea id="card-draft" rows="2"></textarea>
       <div id="card-feedback" aria-live="polite"></div>
@@ -57,8 +67,11 @@ export function renderLaboratory(main) {
   main.querySelectorAll('[data-deck]').forEach(button => {
     button.onclick = () => { selected = button.dataset.deck; redraw(); };
   });
-  const filter = main.querySelector('#images-only');
-  if (filter) filter.onchange = () => { imagesOnly = filter.checked; redraw(); };
+  const filter = main.querySelector('#lab-filter');
+  if (filter) {
+    filter.value = labFilter;
+    filter.onchange = () => { labFilter = filter.value; redraw(); };
+  }
   if (!card) {
     main.querySelector('#restart').onclick = () => { sessions[key] = newSession(source, true); redraw(); };
     return;
@@ -67,9 +80,31 @@ export function renderLaboratory(main) {
   draft.value = session.drafts.get(index) ?? '';
   draft.oninput = () => session.drafts.set(index, draft.value);
   const advance = main.querySelector('#advance');
+  const picks = session.picks.get(index) ?? new Set();
+  const markers = [...main.querySelectorAll('[data-target]')];
+  markers.forEach((button, i) => {
+    button.setAttribute('aria-pressed', String(picks.has(i)));
+    button.onclick = () => {
+      if (picks.has(i)) picks.delete(i);
+      else picks.add(i);
+      session.picks.set(index, picks);
+      button.setAttribute('aria-pressed', String(picks.has(i)));
+    };
+  });
   const showAnswer = () => {
     session.revealed.add(index);
     main.querySelector('#card-feedback').innerHTML = `<div class="lab-answer"><strong>Model answer</strong><p>${card.answer}</p>${card.id ? specimenCredit(card) : ''}</div>`;
+    if (markers.length) {
+      markers.forEach((button, i) => {
+        button.disabled = true;
+        if (card.targets[i].correct) button.classList.add('target-answer');
+      });
+      const selectedNumbers = [...picks].sort().map(i => i + 1).join(', ') || 'none';
+      const exact = card.targets.every((target, i) => Boolean(target.correct) === picks.has(i));
+      const summary = document.createElement('p');
+      summary.textContent = `Your selection: ${selectedNumbers}. ${exact ? 'Correct.' : 'Compare with the circled answer locations.'}`;
+      main.querySelector('.lab-answer').prepend(summary);
+    }
     advance.textContent = index === cards.length - 1 ? 'Finish deck' : 'Next card →';
   };
   if (revealed) showAnswer();

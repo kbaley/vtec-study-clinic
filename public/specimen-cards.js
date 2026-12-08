@@ -1,9 +1,64 @@
-// Each ID is the Wikimedia Commons page ID for the accompanying licensed photograph.
+// Numeric asset IDs correspond to Wikimedia Commons page IDs.
 function specimen(id, topic, question, alt, answer, author, license) {
   return { id, topic, question, alt, answer, author, license, format: 'Image identification' };
 }
 
+function quokkaField(panel, question, alt, answer) {
+  return {
+    ...specimen(`field-${panel}`, 'Blood cells', question, alt, answer,
+      'P. A. Martínez-Pérez, T. H. Hyndman and P. A. Fleming', 'BY 4.0'),
+    source: 'https://doi.org/10.1371/journal.pone.0239060.g001',
+    modification: 'Cropped from Figure 1'
+  };
+}
+
+// Locations are percentages of the displayed photo, measured from the top left.
+const plateletField = {
+  ...specimen(136997705, 'Blood cells', 'Select every numbered location that contains a platelet.',
+    'Blood film with a large lobed white cell and several small purple bodies among pink discs.',
+    'Locations 1, 3 and 5 contain platelets. Each is a small purple fragment, much smaller than the surrounding erythrocytes. Location 2 marks a leukocyte and location 4 marks a red cell.',
+    'Ajay Kumar Chaurasiya', 'BY-SA 4.0'),
+  format: 'Select locations',
+  targets: [
+    { x: 9.7, y: 10.6, clue: 'Small purple dot between red cells', correct: true },
+    { x: 46, y: 40, clue: 'Large cell with a lobed nucleus' },
+    { x: 10.4, y: 45.3, clue: 'Small round purple body in a clear space', correct: true },
+    { x: 46.8, y: 65.6, clue: 'Pink disc with central pallor' },
+    { x: 87.2, y: 74, clue: 'Small purple body just left of a red cell', correct: true }
+  ]
+};
+
+const overlappingPlatelet = {
+  ...specimen(112700252, 'Blood cells', 'Select the location where a platelet lies over a red cell.',
+    'Close-up with pink red cells and two smaller purple structures, one free and one over a disc.',
+    'Location 2. The granular purple body sits within the outline of a pink erythrocyte. Compare it with the free platelet at location 1. The overlap can make a platelet look like an inclusion in the red cell.',
+    'Mikael Häggström', 'CC0'),
+  format: 'Select location',
+  targets: [
+    { x: 14, y: 19, clue: 'Purple body against a white background' },
+    { x: 51, y: 54, clue: 'Granular purple body against a pink disc', correct: true },
+    { x: 79, y: 23, clue: 'Pale centre of a pink disc' }
+  ]
+};
+
 export const specimens = [
+  quokkaField(4, 'Classify the two adjacent white cells in this quokka smear. Which feature do they share?',
+    'Two purple cells have round, dark nuclei and little visible cytoplasm.',
+    'Lymphocytes. Both have a dense round nucleus occupying most of the cell. Compare the narrow cytoplasmic rim with the broader grey cytoplasm of a monocyte.'),
+  plateletField,
+  quokkaField(5, 'Identify the large leukocyte in the centre of this quokka field. What distinguishes it from a small lymphocyte?',
+    'The large central cell has an indented purple nucleus and abundant pale blue-grey cytoplasm.',
+    'Monocyte. Its folded nucleus has looser chromatin, and the broad rim of grey-blue cytoplasm is visible around it.'),
+  quokkaField(3, 'Which granulocyte is centred above the scale bar in this quokka smear?',
+    'The cell contains numerous deeply purple granules that obscure much of its nucleus.',
+    'Basophil. The deep blue-purple granules stand out across the cell. Eosinophil granules in this species stain pink to red.'),
+  overlappingPlatelet,
+  quokkaField(1, 'Identify the central leukocyte in this quokka blood smear. Trace the nucleus before you answer.',
+    'A pale cell among pink red cells has several dark nuclear lobes connected by narrow bridges.',
+    'Segmented neutrophil. The dark lobes belong to a single nucleus and are linked by thin strands.'),
+  quokkaField(2, 'Which leukocyte is in the centre of this quokka smear? Which feature helps when another granulocyte also has a lobed nucleus?',
+    'The cell has purple nuclear lobes and pink-red granules across the cytoplasm.',
+    'Eosinophil. Its pink-red cytoplasmic granules are the strongest clue here. Both eosinophils and mature neutrophils can have lobed nuclei.'),
   specimen(64157267, 'Blood cells', 'Identify the white cell in the centre of this canine blood film. Which nuclear feature supports your answer?',
     'A pale cell near the centre contains several dark purple nuclear lobes joined by thin strands.',
     'Segmented neutrophil. Trace the narrow connections between the lobes of its nucleus. The surrounding red cells provide a size comparison.', 'Lance Wheeler', 'BY 4.0'),
@@ -35,5 +90,8 @@ export const specimens = [
 
 export function specimenCredit(card) {
   const [terms, version] = card.license.toLowerCase().split(' ');
-  return `<small>Photo by ${card.author} · <a href="https://commons.wikimedia.org/?curid=${card.id}">Original photograph</a> · <a href="https://creativecommons.org/licenses/${terms}/${version}/">CC ${card.license}</a></small>`;
+  const source = card.source ?? `https://commons.wikimedia.org/?curid=${card.id}`;
+  const license = card.license === 'CC0' ? 'https://creativecommons.org/publicdomain/zero/1.0/' :
+    `https://creativecommons.org/licenses/${terms}/${version}/`;
+  return `<small>Photo by ${card.author} · <a href="${source}">Original photograph</a> · <a href="${license}">${card.license === 'CC0' ? 'CC0' : 'CC ' + card.license}</a>${card.modification ? ' · ' + card.modification : ''}</small>`;
 }

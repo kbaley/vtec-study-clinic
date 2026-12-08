@@ -27,3 +27,13 @@
 .lab-image-filter{display:flex;align-items:center;gap:.5rem;margin:0 0 1rem;font-size:14px;cursor:pointer}
 .lab-specimen{display:block;max-width:100%;max-height:55vh;width:auto;height:auto;margin:1rem auto;border-radius:6px}
 .lab-answer small{display:block;margin-top:.75rem}.lab-answer a{color:var(--green)}
+.marked-field{position:relative;width:min(100%,520px);margin:1rem auto}
+.marked-field img{display:block;width:100%;height:auto;border-radius:6px}
+.marked-field button{position:absolute;transform:translate(-50%,-50%);width:clamp(24px,5vw,36px);height:clamp(24px,5vw,36px);padding:0;background:transparent;border:2px dashed white;border-radius:50%;box-shadow:0 0 0 1px #292c31;cursor:pointer}
+.marked-field button span{position:absolute;left:78%;bottom:78%;border-radius:4px;background:#212a32;color:white;padding:1px 4px;font:600 12px/1.3 system-ui}
+.marked-field button[aria-pressed=true]{border-style:solid;border-color:#ffda52}
+.marked-field button[aria-pressed=true] span{background:#ffda52;color:#222}
+.marked-field button:focus-visible{outline:3px solid #127ab3;outline-offset:3px}
+.marked-field button:disabled{opacity:1;cursor:default}
+.marked-field button.target-answer{border:4px double white;box-shadow:0 0 0 3px #116145}
+.marked-field button.target-answer span{background:#116145;color:white}
