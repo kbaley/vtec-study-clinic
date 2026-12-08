@@ -4,3 +4,22 @@
 .feedback .encouragement{margin:5px 0 0;font-size:13px;line-height:1.65}.feedback:not(.correct) .encouragement{margin-bottom:10px}
 
 .lesson-review{margin-top:14px;padding-top:14px;border-top:1px solid #dfc8b7}.lesson-review>strong,.lesson-review>span{display:block}.lesson-review>span{margin:4px 0 10px;font-size:11px}.lesson-dialog{max-width:580px;width:calc(100% - 36px);max-height:85vh;overflow:auto}.lesson-dialog ol{padding-left:22px;font-size:14px;line-height:1.8}.lesson-dialog li{margin-bottom:14px}
+
+.course-picker{display:grid;gap:7px;margin-top:28px;font-size:12px;font-weight:650}
+.course-picker select{width:100%;min-width:0;white-space:normal;height:auto;padding:9px 4px}
+.laboratory-course .math-only,.laboratory-course nav{display:none}
+.lab-decks,.lab-meta,.lab-actions,.pcv-scale{display:flex;justify-content:space-between;gap:10px}
+.lab-decks{justify-content:flex-start;flex-wrap:wrap;margin:22px 0 12px}
+.lab-decks [aria-pressed=true]{background:var(--green);color:white}
+.lab-format{margin-bottom:20px;max-width:700px;font-size:14px}.lab-format summary{cursor:pointer}.lab-format p{margin:8px 0}
+.lab-card{max-width:740px}.lab-meta{color:var(--muted);font-size:13px;margin-bottom:24px}
+.lab-card h2{line-height:1.45}.lab-card ol{line-height:1.75;padding-left:24px}
+.lab-card label{display:block;font-size:13px;margin:18px 0 6px}
+.lab-card textarea{box-sizing:border-box;width:100%;resize:vertical;font:inherit;padding:10px;border:1px solid var(--line);border-radius:7px}
+.lab-actions{margin-top:16px}.lab-actions button:disabled{opacity:.45}
+.lab-answer{margin:18px 0;padding:15px;border-left:3px solid var(--green);background:#eef4e9}
+.lab-answer p{margin:5px 0 0}.pcv-figure{max-width:420px;margin:22px 10px;font-size:12px}
+.pcv-tube{height:20px;border:1px solid #52665e;border-radius:3px;background:linear-gradient(to right,#993f41 0 40%,#faf8ed 40% 41%,#e8cd7f 41% 100%)}
+.pcv-scale{gap:0;position:relative;height:24px}.pcv-scale span{width:0;display:flex;align-items:center;flex-direction:column}
+.pcv-scale span::before{content:'';border-left:1px solid;height:5px}.pcv-figure figcaption{color:var(--muted);margin-top:6px}
+@media(max-width:760px){.course-picker{margin-top:12px}.course-picker select{max-width:100%}}

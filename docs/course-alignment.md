@@ -52,3 +52,11 @@ Questions use new parameter values, so source references point to the **style**,
 - RER uses the course's stated linear formula, not a generalized clinical nutrition model.
 
 All animal/drug situations are arithmetic exercises. The app is not a medication or patient-care calculator.
+
+## VTEC-1102 · Vet Laboratory Procedures 1
+
+The November 30 Blackboard announcements “Lab Final Exam Information” and “Lecture Final Exam Information” set the formats shown in the app. The lab deck follows the announced distribution. The shorter lecture deck samples the cumulative syllabus with predominantly multiple-choice questions.
+
+The weekly module outline informed topic selection, from safety, microscopy and parasitology through differentials, erythrocyte indices and platelet estimates. The completed Week 12 and 13 pre-lab quizzes and lecture parasitology quiz informed the emphasis on clinical notation, corrected counts, morphology and host/specimen clues. Questions, scenarios, numbers and the PCV illustration are original. Descriptive identification cards supplement practice with actual microscope slides.
+
+Textbook cross-check: Laboratory Procedures for Veterinary Technicians, 8th ed., microscopy (p. 23), PCV and indices (pp. 48–54), blood film examination, reticulocyte counts (pp. 78–79), platelet estimates (pp. 104–105), and the veterinary parasitology unit. Microscope-specific conversion factors and counted chamber volumes are supplied in the relevant questions.
