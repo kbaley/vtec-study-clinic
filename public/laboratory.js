@@ -11,13 +11,11 @@ let selected = 'lab';
 const bloodSmears = specimens.filter(card => card.topic === 'Blood cells');
 const filters = { lab: 'all', lecture: 'all' };
 const sessions = {};
-function newSession(source, shuffle = false) {
+function newSession(source) {
   const cards = [...source];
-  if (shuffle) {
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
   }
   return { cards, index: 0, drafts: new Map(), picks: new Map(), revealed: new Set() };
 }
@@ -80,7 +78,7 @@ export function renderLaboratory(main) {
     filter.onchange = () => { filters[selected] = filter.value; redraw(); };
   }
   if (!card) {
-    main.querySelector('#restart').onclick = () => { sessions[key] = newSession(source, true); redraw(); };
+    main.querySelector('#restart').onclick = () => { sessions[key] = newSession(source); redraw(); };
     return;
   }
   const draft = main.querySelector('#card-draft');
